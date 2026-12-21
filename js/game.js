@@ -202,7 +202,7 @@
     const cats = getAllowedCategories(state.settings.pool);
     const moves = window.getAllSF6Moves(state.settings.roster, cats);
     const pool = moves.length >= 5 ? moves : window.getAllSF6Moves(state.settings.roster);
-    const deck = shuffle(pool).map((m) => m.uid);
+    const deck = shuffle(pool).slice(0, 80).map((m) => m.uid);
     state.deck = deck;
     net.send({
       type: 'START_MATCH',
