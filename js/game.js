@@ -1129,6 +1129,9 @@
         },
         (err) => {
           $('join-status').textContent = err;
+        },
+        (statusText) => {
+          $('join-status').textContent = statusText;
         }
       );
     });
