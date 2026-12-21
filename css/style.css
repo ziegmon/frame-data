@@ -43,11 +43,19 @@
 
 html, body {
   min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 100vw;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
   line-height: 1.45;
-  overflow-x: hidden;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+button, input, select {
+  touch-action: manipulation;
 }
 
 /* Background Training Grid & Street Glows */
@@ -303,6 +311,8 @@ input[type="text"]:focus, select:focus {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 22px;
+  min-width: 0;
+  max-width: 100%;
   backdrop-filter: blur(10px);
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
 }
@@ -600,10 +610,10 @@ input[type="text"]:focus, select:focus {
 
 .room-code-display {
   font-family: var(--font-mono);
-  font-size: 3.4rem;
+  font-size: clamp(2.1rem, 11vw, 3.4rem);
   font-weight: 800;
-  letter-spacing: 10px;
-  padding: 18px 20px;
+  letter-spacing: clamp(5px, 2vw, 10px);
+  padding: 16px 14px;
   margin: 18px 0;
   border-radius: var(--radius);
   background: rgba(0, 0, 0, 0.45);
@@ -1751,12 +1761,21 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 /* ==================== RESPONSIVE ==================== */
+.lobby-grid > *,
+.arena-grid > *,
+.settings-row > *,
+.online-split > *,
+.hud > * {
+  min-width: 0;
+}
+
 @media (max-width: 920px) {
   .lobby-grid,
   .arena-grid {
     grid-template-columns: 1fr;
   }
-  .settings-row {
+  .settings-row,
+  .settings-row-5 {
     grid-template-columns: repeat(2, 1fr);
   }
   .online-split {
@@ -1769,21 +1788,279 @@ input[type="range"]::-webkit-slider-thumb {
 
 @media (max-width: 640px) {
   .topbar {
-    padding: 10px 14px;
+    padding: 8px 12px;
+  }
+  .brand {
+    gap: 8px;
+  }
+  .brand-badge {
+    font-size: 0.95rem;
+    padding: 3px 8px;
+  }
+  .brand-title {
+    font-size: 0.96rem;
+  }
+  .brand-sub {
+    font-size: 0.58rem;
+    letter-spacing: 0.8px;
+  }
+  .conn-pill {
+    padding: 4px 8px;
+    font-size: 0.68rem;
   }
   .hide-sm {
     display: none;
   }
-  .hud {
+
+  .screen {
+    padding: 12px 10px 36px;
+  }
+  .panel {
+    padding: 14px 12px;
+    border-radius: 12px;
+  }
+
+  /* Prevent iOS Safari zoom when typing room code or fighter name */
+  input[type="text"], select {
+    font-size: 16px;
+    padding: 10px 12px;
+  }
+
+  .hero {
+    margin: 2px auto 16px;
+  }
+  .hero-kicker {
+    font-size: 0.66rem;
+    letter-spacing: 1px;
+  }
+  .hero-title {
+    font-size: 1.65rem;
+  }
+  .hero-desc {
+    font-size: 0.88rem;
+  }
+
+  .settings-row,
+  .settings-row-5 {
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 10px;
+  }
+  .seg-btn {
+    padding: 8px 6px;
+    font-size: 0.8rem;
+  }
+  .roster-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .waiting-card {
+    margin: 14px auto;
+  }
+  .waiting-actions {
+    flex-direction: column;
+  }
+
+  /* Compact side-by-side mobile SF6 HUD */
+  .hud {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 10px;
+    margin-bottom: 12px;
   }
   .hud-center {
+    grid-column: 1 / -1;
     order: -1;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 12px;
+    padding: 4px 10px;
+    background: rgba(17, 22, 34, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .timer-display {
+    font-size: 1.55rem;
+  }
+  .hud-name {
+    font-size: 0.82rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 96px;
+  }
+  .hud-status-badge {
+    font-size: 0.6rem;
+    padding: 1px 5px;
+  }
+  .hp-bar-outer {
+    height: 22px;
+    transform: skewX(-5deg);
+    margin: 0 2px;
+  }
+  .hp-text {
+    font-size: 0.68rem;
+    transform: skewX(5deg);
+  }
+
+  /* Arena Move Card & Stage */
+  .arena-grid {
+    gap: 12px;
+  }
+  .move-banner {
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .char-emblem {
+    width: 44px;
+    height: 44px;
+    font-size: 1.1rem;
+  }
+  .move-name {
+    font-size: 1.12rem;
+    white-space: normal;
+  }
+  .move-input-badge {
+    font-size: 0.82rem;
+    padding: 4px 8px;
+  }
+  .stage-wrapper {
+    min-height: 185px;
+    margin-bottom: 10px;
+  }
+  .stage-overlay-top {
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    justify-content: flex-end;
+  }
+  .stage-phase-pill {
+    display: none;
+  }
+  .stage-controls {
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .mini-btn {
+    padding: 4px 7px;
+    font-size: 0.68rem;
+  }
+  .ingame-source-tag,
+  .ingame-frame-badge {
+    font-size: 0.58rem;
+    padding: 2px 6px;
+    bottom: 6px;
+  }
+  .move-stats-strip {
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .stat-box {
+    padding: 6px 4px;
+  }
+  .stat-label {
+    font-size: 0.58rem;
+  }
+  .stat-val {
+    font-size: 0.84rem;
+  }
+  .move-cue {
+    font-size: 0.78rem;
+    padding: 6px 10px;
+  }
+
+  /* Touch-friendly Guess Controls */
+  .guess-header {
+    margin-bottom: 10px;
+  }
+  .guess-header h3 {
+    font-size: 1.05rem;
+  }
+  .guess-readout {
+    padding: 10px;
+    margin-bottom: 12px;
+  }
+  .guess-number {
+    font-size: 2.5rem;
+  }
+  input[type="range"] {
+    height: 12px;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    width: 30px;
+    height: 30px;
+  }
+  .nudge-row {
+    gap: 6px;
+  }
+  .nudge-btn {
+    padding: 12px 4px;
+    font-size: 0.92rem;
+  }
+  .preset-row {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .preset-btn {
+    padding: 8px 4px;
+    font-size: 0.74rem;
+  }
+  .btn-lg {
+    padding: 13px 16px;
+    font-size: 0.98rem;
+  }
+
+  /* Reveal & Numberline */
+  .reveal-header {
+    flex-wrap: wrap;
+  }
+  .reveal-verdict {
+    font-size: 1rem;
+  }
+  .reveal-actual-val {
+    font-size: 1.35rem;
+  }
+  .numberline-box {
+    padding: 26px 26px 24px;
+    overflow: hidden;
+  }
+  .nl-label {
+    font-size: 0.6rem;
+  }
+  .score-compare {
+    gap: 6px;
+  }
+  .score-card {
+    padding: 8px 6px;
+  }
+  .sc-guess {
+    font-size: 1.15rem;
+  }
+  .score-vs {
+    min-width: 56px;
+  }
+  .dmg-num {
+    font-size: 0.72rem;
+  }
+
+  /* Game Over & Codex Modal */
+  .ko-banner {
+    font-size: 2.4rem;
+  }
+  .winner-title {
+    font-size: 1.35rem;
+  }
+  .modal-backdrop {
+    padding: 6px;
+  }
+  .modal-card {
+    max-height: 94dvh;
+  }
+  .modal-header,
+  .codex-toolbar {
+    padding: 10px 12px;
   }
   .codex-toolbar {
     grid-template-columns: 1fr;
@@ -1796,8 +2073,16 @@ input[type="range"]::-webkit-slider-thumb {
     overflow-x: auto;
     border-right: none;
     border-bottom: 1px solid var(--border);
+    padding: 8px;
   }
   .codex-char-btn {
     white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .codex-moves {
+    padding: 10px;
+  }
+  .codex-move-card {
+    padding: 10px;
   }
 }

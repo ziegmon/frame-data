@@ -698,7 +698,7 @@
     const minVal = Math.min(actual, g1, g2, -10) - 3;
     const maxVal = Math.max(actual, g1, g2, 4) + 3;
     const span = Math.max(10, maxVal - minVal);
-    const pct = (v) => Math.max(4, Math.min(96, ((v - minVal) / span) * 100));
+    const pct = (v) => Math.max(12, Math.min(88, ((v - minVal) / span) * 100));
 
     track.innerHTML = `
       <div class="nl-pin nl-pin-p1" style="left:${pct(g1)}%">
