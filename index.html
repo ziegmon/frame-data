@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SF6 FRAME DUEL — On-Block Frame Data Battle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <!-- TOP NAV BAR -->
+  <header class="topbar">
+    <div class="brand" id="btn-home" title="Back to Lobby">
+      <div class="brand-badge">SF6</div>
+      <div class="brand-text">
+        <span class="brand-title">FRAME DUEL</span>
+        <span class="brand-sub">ON-BLOCK BATTLE ARENA</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="conn-pill hidden" id="conn-pill">
+        <span class="conn-dot"></span>
+        <span id="conn-pill-text">ONLINE</span>
+      </div>
+      <button class="btn-icon" id="btn-codex" title="Frame Data Codex">
+        <span>📖</span> <span class="hide-sm">Codex (32 Chars • 1,574 Moves)</span>
+      </button>
+      <button class="btn-icon" id="btn-sound" title="Toggle Sound Effects">
+        <span id="sound-icon">🔊</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== SCREEN 1: HOME / LOBBY ==================== -->
+  <main id="screen-home" class="screen active">
+    <section class="hero">
+      <div class="hero-kicker">STREET FIGHTER 6 • ALL 32 CHARACTERS • 1,574 VERIFIED MOVES</div>
+      <h1 class="hero-title">GUESS THE <span class="text-gradient">FRAME ADVANTAGE</span>.<br/>PUNISH YOUR FRIEND.</h1>
+      <p class="hero-desc">
+        Watch the move play out on the training stage, lock in the exact <strong>on-block advantage</strong>,
+        and deal the score difference straight to your rival's health bar. Closer guess wins the exchange!
+      </p>
+    </section>
+
+    <div class="lobby-grid">
+      <!-- ONLINE MULTIPLAYER CARD -->
+      <div class="panel panel-primary">
+        <div class="panel-header">
+          <span class="panel-tag tag-green">ONLINE 1V1 DUEL</span>
+          <h2>Play With a Friend</h2>
+          <p>Connect from separate PCs or phones using a 4-letter room code. No account required.</p>
+        </div>
+
+        <div class="field-group">
+          <label for="player-name">Your Fighter Tag</label>
+          <input type="text" id="player-name" maxlength="16" placeholder="e.g. Daigo, Punk, Player 1" value="Fighter 1" />
+        </div>
+
+        <div class="online-split">
+          <div class="online-box">
+            <h3>Host a Room</h3>
+            <p class="muted-sm">Pick roster & rules, then share your room code.</p>
+            <button class="btn btn-primary btn-block" id="btn-create-room">
+              ⚡ CREATE DUEL ROOM
+            </button>
+          </div>
+          <div class="online-divider"><span>OR</span></div>
+          <div class="online-box">
+            <h3>Join a Room</h3>
+            <div class="join-row">
+              <input type="text" id="join-code-input" maxlength="6" placeholder="CODE" autocomplete="off" />
+              <button class="btn btn-accent" id="btn-join-room">JOIN</button>
+            </div>
+            <p class="muted-sm" id="join-status"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SOLO / PRACTICE CARD -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-tag tag-cyan">SOLO TRAINING</span>
+          <h2>Duel vs CPU Rival</h2>
+          <p>Warm up your matchup knowledge against a CPU rival or drill specific characters.</p>
+        </div>
+
+        <div class="cpu-select-group">
+          <label>CPU Rival Rank</label>
+          <div class="segmented" id="cpu-difficulty">
+            <button class="seg-btn" data-diff="gold">Gold</button>
+            <button class="seg-btn active" data-diff="diamond">Diamond</button>
+            <button class="seg-btn" data-diff="master">Master</button>
+          </div>
+        </div>
+
+        <div class="solo-actions">
+          <button class="btn btn-secondary btn-block" id="btn-start-solo">
+            🥊 START SOLO DUEL
+          </button>
+          <button class="btn btn-ghost btn-block" id="btn-open-codex-home">
+            📖 BROWSE ALL 32 CHARACTERS (1,574 MOVES)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MATCH SETTINGS BAR -->
+    <section class="panel settings-panel">
+      <div class="settings-header">
+        <div>
+          <h3>Match Rules & Roster Filter</h3>
+          <p class="muted-sm">Applies when you Host a Room or start a Solo Duel.</p>
+        </div>
+        <button class="btn btn-sm btn-ghost" id="btn-toggle-roster">
+          Filter Characters (<span id="roster-count-label">All 32</span>) ▾
+        </button>
+      </div>
+
+      <div class="settings-row settings-row-5">
+        <div class="setting-item">
+          <label>Starting HP</label>
+          <div class="segmented" id="setting-hp">
+            <button class="seg-btn active" data-val="6000">6,000</button>
+            <button class="seg-btn" data-val="10000">10,000</button>
+          </div>
+        </div>
+        <div class="setting-item">
+          <label>Move Pool</label>
+          <div class="segmented" id="setting-pool">
+            <button class="seg-btn active" data-val="std" title="Normals, Command Normals & Specials">Std</button>
+            <button class="seg-btn" data-val="all" title="Includes Super Arts">All</button>
+            <button class="seg-btn" data-val="normals" title="Normals & Command Normals">Norm</button>
+            <button class="seg-btn" data-val="specials" title="Specials & OD Specials">Spec</button>
+          </div>
+        </div>
+        <div class="setting-item">
+          <label>Round Timer</label>
+          <div class="segmented" id="setting-timer">
+            <button class="seg-btn" data-val="15">15s</button>
+            <button class="seg-btn active" data-val="25">25s</button>
+            <button class="seg-btn" data-val="0">Off</button>
+          </div>
+        </div>
+        <div class="setting-item">
+          <label>Lock-in Rush</label>
+          <div class="segmented" id="setting-rush">
+            <button class="seg-btn active" data-val="10">10s</button>
+            <button class="seg-btn" data-val="15">15s</button>
+            <button class="seg-btn" data-val="0">Off</button>
+          </div>
+        </div>
+        <div class="setting-item">
+          <label>Show Startup</label>
+          <div class="segmented" id="setting-hints">
+            <button class="seg-btn active" data-val="1">Visible</button>
+            <button class="seg-btn" data-val="0">Hardcore</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLLAPSIBLE ROSTER SELECTOR -->
+      <div class="roster-drawer hidden" id="roster-drawer">
+        <div class="roster-quick-btns">
+          <button class="chip active" data-preset="all">All 32</button>
+          <button class="chip" data-preset="base">Base Roster (18)</button>
+          <button class="chip" data-preset="y1">Year 1 (4)</button>
+          <button class="chip" data-preset="y2">Year 2 (4)</button>
+          <button class="chip" data-preset="y3">Year 3 (4)</button>
+          <button class="chip" data-preset="y4">Year 4 (2)</button>
+          <button class="chip" data-preset="none">Clear All</button>
+        </div>
+        <div class="roster-grid" id="roster-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== SCREEN 2: WAITING ROOM ==================== -->
+  <section id="screen-waiting" class="screen">
+    <div class="panel waiting-card">
+      <span class="panel-tag tag-green">ROOM READY</span>
+      <h2>Share This Room Code</h2>
+      <div class="room-code-display" id="room-code-display">----</div>
+      <div class="waiting-actions">
+        <button class="btn btn-primary" id="btn-copy-code">📋 Copy Code</button>
+        <button class="btn btn-secondary" id="btn-copy-link">🔗 Copy Invite Link</button>
+      </div>
+      <div class="waiting-status" id="waiting-status">
+        <span class="spinner"></span> Waiting for your friend to join...
+      </div>
+      <div class="waiting-rules-summary" id="waiting-rules-summary"></div>
+      <button class="btn btn-ghost" id="btn-cancel-room">Cancel & Return</button>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 3: DUEL ARENA ==================== -->
+  <section id="screen-duel" class="screen">
+    <!-- SF6 HEALTH HUD -->
+    <div class="hud">
+      <div class="hud-player hud-p1">
+        <div class="hud-name-row">
+          <span class="hud-name" id="p1-name">PLAYER 1</span>
+          <span class="hud-status-badge" id="p1-status">THINKING</span>
+        </div>
+        <div class="hp-bar-outer">
+          <div class="hp-bar-trail" id="p1-hp-trail"></div>
+          <div class="hp-bar-fill" id="p1-hp-fill"></div>
+          <span class="hp-text" id="p1-hp-text">6000 / 6000</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="round-pill" id="round-label">ROUND 1</div>
+        <div class="timer-display" id="timer-display">25</div>
+        <div class="mult-pill" id="mult-label">1.0x DMG</div>
+      </div>
+
+      <div class="hud-player hud-p2">
+        <div class="hud-name-row">
+          <span class="hud-status-badge" id="p2-status">THINKING</span>
+          <span class="hud-name" id="p2-name">PLAYER 2</span>
+        </div>
+        <div class="hp-bar-outer hp-bar-right">
+          <div class="hp-bar-trail" id="p2-hp-trail"></div>
+          <div class="hp-bar-fill" id="p2-hp-fill"></div>
+          <span class="hp-text" id="p2-hp-text">6000 / 6000</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN ARENA LAYOUT -->
+    <div class="arena-grid">
+      <!-- LEFT: MOVE CARD & VISUALIZER -->
+      <div class="panel visualizer-panel">
+        <div class="move-banner" id="move-banner">
+          <div class="char-emblem" id="char-emblem">RY</div>
+          <div class="move-title-group">
+            <div class="char-meta">
+              <span class="char-name" id="move-char-name">RYU</span>
+              <span class="char-season" id="move-char-season">BASE</span>
+              <span class="hit-badge" id="move-hit-level">MID</span>
+            </div>
+            <h2 class="move-name" id="move-name">Heavy Hashogeki</h2>
+          </div>
+          <div class="move-input-badge" id="move-input">236HP</div>
+        </div>
+
+        <!-- STAGE VIEWER (IN-GAME SCREENSHOT/GIF + HITBOX + SIM FALLBACK) -->
+        <div class="stage-wrapper" id="stage-wrapper">
+          <div class="ingame-stage" id="ingame-stage">
+            <img id="ingame-img" alt="Street Fighter 6 in-game move visual" />
+            <div class="ingame-loader hidden" id="ingame-loader">
+              <span class="spinner"></span> Loading SF6 in-game visual...
+            </div>
+            <span class="ingame-frame-badge hidden" id="ingame-frame-badge">FRAME 1 / 2</span>
+            <span class="ingame-source-tag" id="ingame-source-tag">IN-GAME • SUPERCOMBO</span>
+          </div>
+          <canvas id="move-canvas" class="hidden" width="720" height="300"></canvas>
+          <div class="stage-overlay-top">
+            <span class="stage-phase-pill" id="stage-phase-pill">IN-GAME VISUAL</span>
+            <div class="stage-controls">
+              <button class="mini-btn active" id="btn-view-ingame" title="Actual In-Game Visual">📸 In-Game</button>
+              <button class="mini-btn" id="btn-view-hitbox" title="In-Game Hitbox View">🟥 Hitbox</button>
+              <button class="mini-btn" id="btn-view-sim" title="Animated Frame Sim">⚡ Sim</button>
+              <button class="mini-btn hidden" id="btn-replay-anim" title="Replay Sim">↻</button>
+              <button class="mini-btn hidden" id="btn-slowmo" title="Toggle Slow Motion">0.5x</button>
+            </div>
+          </div>
+          <div class="punish-flash hidden" id="punish-flash">PUNISH COUNTER!</div>
+        </div>
+
+        <!-- MOVE STATS STRIP -->
+        <div class="move-stats-strip">
+          <div class="stat-box">
+            <span class="stat-label">STARTUP</span>
+            <span class="stat-val" id="stat-startup">19F</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">ACTIVE</span>
+            <span class="stat-val" id="stat-active">3F</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">CATEGORY</span>
+            <span class="stat-val" id="stat-category">Special</span>
+          </div>
+          <div class="stat-box stat-highlight">
+            <span class="stat-label">ON BLOCK</span>
+            <span class="stat-val" id="stat-onblock">???</span>
+          </div>
+        </div>
+        <p class="move-cue" id="move-cue">Visual cue appears here...</p>
+      </div>
+
+      <!-- RIGHT: GUESSING CONTROL PANEL / REVEAL PANEL -->
+      <div class="panel control-panel">
+        <!-- PHASE A: GUESSING -->
+        <div id="phase-guess">
+          <div class="guess-header">
+            <h3>Lock In On-Block Advantage</h3>
+            <p class="muted-sm">Closer guess deals the point difference in HP damage.</p>
+          </div>
+
+          <div class="guess-readout">
+            <div class="guess-number" id="guess-display">-4</div>
+            <div class="guess-zone-pill" id="guess-zone-pill">LIGHT PUNISH (-4 to -5)</div>
+          </div>
+
+          <!-- SLIDER -->
+          <div class="slider-wrap">
+            <div class="slider-ticks">
+              <span>-50</span>
+              <span>-30</span>
+              <span>-15</span>
+              <span>-5</span>
+              <span class="tick-zero">0</span>
+              <span>+15</span>
+            </div>
+            <input type="range" id="guess-slider" min="-50" max="15" value="-4" step="1" />
+          </div>
+
+          <!-- QUICK NUDGE BUTTONS -->
+          <div class="nudge-row">
+            <button class="nudge-btn" data-delta="-5">-5</button>
+            <button class="nudge-btn" data-delta="-1">-1</button>
+            <button class="nudge-btn nudge-zero" data-set="0">0</button>
+            <button class="nudge-btn" data-delta="1">+1</button>
+            <button class="nudge-btn" data-delta="5">+5</button>
+          </div>
+
+          <!-- QUICK BRACKET PRESETS -->
+          <div class="preset-row">
+            <button class="preset-btn" data-set="2">Plus (+2)</button>
+            <button class="preset-btn" data-set="-2">Safe (-2)</button>
+            <button class="preset-btn" data-set="-6">Med (-6)</button>
+            <button class="preset-btn" data-set="-12">Sweep (-12)</button>
+            <button class="preset-btn" data-set="-32">DP (-32)</button>
+          </div>
+
+          <button class="btn btn-primary btn-lg btn-block" id="btn-lock-guess">
+            🔒 LOCK IN GUESS
+          </button>
+
+          <div class="locked-notice hidden" id="locked-notice">
+            <span class="spinner"></span> Locked in at <strong id="locked-val-text">-4</strong>! Waiting for opponent...
+          </div>
+
+          <!-- QUICK EMOTES (ONLINE) -->
+          <div class="emote-bar hidden" id="emote-bar">
+            <button class="emote-btn" data-emote="PLUS?! 😱">PLUS?!</button>
+            <button class="emote-btn" data-emote="PUNISH! 💥">PUNISH!</button>
+            <button class="emote-btn" data-emote="NO IDEA 💀">NO IDEA</button>
+            <button class="emote-btn" data-emote="EASY 🔥">EASY</button>
+          </div>
+          <div class="emote-toast hidden" id="emote-toast"></div>
+        </div>
+
+        <!-- PHASE B: ROUND REVEAL -->
+        <div id="phase-reveal" class="hidden">
+          <div class="reveal-header">
+            <span class="reveal-verdict" id="reveal-verdict">YOU WIN THE EXCHANGE!</span>
+            <div class="reveal-actual-wrap">
+              <span class="reveal-actual-label">ACTUAL ON BLOCK</span>
+              <span class="reveal-actual-val" id="reveal-actual-val">+2</span>
+            </div>
+          </div>
+
+          <!-- GEOGUESSR NUMBER LINE COMPARISON -->
+          <div class="numberline-box">
+            <div class="numberline-track" id="numberline-track">
+              <!-- Dynamically rendered pins for Actual, P1, P2 -->
+            </div>
+          </div>
+
+          <!-- SCORE BREAKDOWN -->
+          <div class="score-compare">
+            <div class="score-card" id="reveal-p1-card">
+              <div class="sc-name" id="reveal-p1-name">P1</div>
+              <div class="sc-guess" id="reveal-p1-guess">-2</div>
+              <div class="sc-diff" id="reveal-p1-diff">4F off</div>
+              <div class="sc-pts" id="reveal-p1-pts">2,055 pts</div>
+            </div>
+            <div class="score-vs">
+              <div class="dmg-arrow" id="reveal-dmg-arrow">➜</div>
+              <div class="dmg-num" id="reveal-dmg-num">-1,420 HP</div>
+            </div>
+            <div class="score-card" id="reveal-p2-card">
+              <div class="sc-name" id="reveal-p2-name">P2</div>
+              <div class="sc-guess" id="reveal-p2-guess">+1</div>
+              <div class="sc-diff" id="reveal-p2-diff">1F off</div>
+              <div class="sc-pts" id="reveal-p2-pts">4,004 pts</div>
+            </div>
+          </div>
+
+          <!-- SF6 TRAINING MODE FRAME METER -->
+          <div class="frame-meter-box">
+            <div class="fm-header">
+              <span>SF6 FRAME METER</span>
+              <span class="fm-legend">
+                <i class="dot-start"></i>Startup
+                <i class="dot-act"></i>Active
+                <i class="dot-rec"></i>Recovery
+                <i class="dot-blk"></i>Blockstun
+              </span>
+            </div>
+            <div class="fm-rows" id="frame-meter-rows"></div>
+          </div>
+
+          <!-- PRACTICAL PUNISH TIP -->
+          <div class="tip-box">
+            <div class="tip-title">💡 MATCHUP TIP</div>
+            <p id="reveal-tip-text">At +2 on block, the attacker keeps their turn.</p>
+            <a id="reveal-wiki-link" href="#" target="_blank" rel="noopener noreferrer" class="wiki-link">
+              View character on SuperCombo Wiki ↗
+            </a>
+          </div>
+
+          <button class="btn btn-primary btn-lg btn-block" id="btn-next-round">
+            NEXT ROUND ▶
+          </button>
+          <p class="muted-sm center-text hidden" id="waiting-next-text">Waiting for opponent to ready up...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 4: MATCH OVER / RECAP ==================== -->
+  <section id="screen-gameover" class="screen">
+    <div class="panel gameover-card">
+      <div class="ko-banner" id="ko-banner">K.O.!</div>
+      <h2 class="winner-title" id="winner-title">PLAYER 1 WINS!</h2>
+      <p class="muted" id="winner-subtitle">Finished in 6 rounds • Avg error: 2.1 frames</p>
+
+      <div class="recap-table-wrap">
+        <table class="recap-table">
+          <thead>
+            <tr>
+              <th>Rd</th>
+              <th>Character & Move</th>
+              <th>Actual</th>
+              <th id="recap-th-p1">P1</th>
+              <th id="recap-th-p2">P2</th>
+              <th>Damage</th>
+            </tr>
+          </thead>
+          <tbody id="recap-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="gameover-actions">
+        <button class="btn btn-primary btn-lg" id="btn-rematch">🔥 REMATCH</button>
+        <button class="btn btn-ghost btn-lg" id="btn-back-lobby">Back to Lobby</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL: FRAME DATA CODEX ==================== -->
+  <div class="modal-backdrop hidden" id="codex-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2>📖 SF6 Frame Data Codex</h2>
+          <p class="muted-sm">All 32 characters • 1,574 verified moves • Click any move for in-game visual & frame meter</p>
+        </div>
+        <button class="btn-icon" id="btn-close-codex">✕</button>
+      </div>
+      <div class="codex-toolbar">
+        <input type="text" id="codex-search" placeholder="Search character or move (e.g. Ken, Dragonlash, +2, Overhead)..." />
+        <select id="codex-filter-adv">
+          <option value="all">All Advantage</option>
+          <option value="plus">Plus on Block (+1 or better)</option>
+          <option value="safe">Safe (0 to -3)</option>
+          <option value="light">Light Punish (-4 to -5)</option>
+          <option value="med">Med/Heavy Punish (-6 to -10)</option>
+          <option value="death">Huge Punish (-11 or worse)</option>
+        </select>
+      </div>
+      <div class="codex-body">
+        <div class="codex-chars" id="codex-chars"></div>
+        <div class="codex-moves" id="codex-moves"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS (Classic order so file:// works cleanly without CORS issues) -->
+  <script src="js/data.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/visualizer.js"></script>
+  <script src="js/network.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
